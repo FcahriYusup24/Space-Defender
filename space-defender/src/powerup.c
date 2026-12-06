@@ -7,6 +7,7 @@ const char *powerup_sprite(PowerUpType t)
     switch (t) {
     case POWERUP_LIFE:   return "[L]";
     case POWERUP_SHIELD: return "[S]";
+    case POWERUP_RAPID:  return "[R*]";
     case POWERUP_MULTI:  return "[3]";
     case POWERUP_BOMB:   return "[B]";
     case POWERUP_REPAIR: return "[R]";
@@ -34,9 +35,10 @@ void powerup_spawn(Game *g, int x, int y)
     PowerUpType t;
 
     if      (r < 10) t = POWERUP_LIFE;
-    else if (r < 35) t = POWERUP_SHIELD;
-    else if (r < 60) t = POWERUP_MULTI;
-    else if (r < 75) t = POWERUP_BOMB;
+    else if (r < 30) t = POWERUP_SHIELD;
+    else if (r < 45) t = POWERUP_RAPID;
+    else if (r < 65) t = POWERUP_MULTI;
+    else if (r < 80) t = POWERUP_BOMB;
     else             t = POWERUP_REPAIR;
 
     powerup_spawn_type(g, x, y, t);
@@ -52,6 +54,9 @@ static void apply(Game *g, PowerUpType t)
         break;
     case POWERUP_SHIELD:
         pl->shield = SHIELD_FRAMES;
+        break;
+    case POWERUP_RAPID:
+        pl->rapidfire = RAPID_FRAMES;
         break;
     case POWERUP_MULTI:
         pl->multishot = MULTI_FRAMES;

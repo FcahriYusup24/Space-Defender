@@ -42,6 +42,8 @@ void ui_init(void)
         init_pair(C_SHOOTER, COLOR_BLUE,    -1);
         init_pair(C_BOSS,    COLOR_RED,     -1);
         init_pair(C_GOOD,    COLOR_GREEN,   -1);
+        init_pair(C_ROCKET_BODY,   COLOR_WHITE, -1);
+        init_pair(C_ROCKET_WINDOW, COLOR_CYAN,  -1);
     }
 }
 

@@ -17,7 +17,10 @@ void boss_spawn(Game *g)
     Boss *b = &g->boss;
     b->active = 1;
     b->number = g->stats.bosses + 1;
-    b->max_hp = 20 + 12 * b->number;
+    b->max_hp = 20 + 12 * b->number + g->level * 2;
+    if (g->difficulty == DIFF_HARD) b->max_hp += 15;
+    if (g->difficulty == DIFF_EASY) b->max_hp -= 8;
+    if (b->max_hp < 12) b->max_hp = 12;
     b->hp = b->max_hp;
     b->x = g->width / 2;
     b->y = 3;
@@ -35,6 +38,10 @@ static void boss_fire(Game *g)
     bullet_fire(g->enemy_bullets, MAX_ENEMY_BULLETS, b->x,     y,  0, 1, 2);
     bullet_fire(g->enemy_bullets, MAX_ENEMY_BULLETS, b->x - 3, y, -1, 1, 2);
     bullet_fire(g->enemy_bullets, MAX_ENEMY_BULLETS, b->x + 3, y,  1, 1, 2);
+    if (b->number % 2 == 0) {
+        bullet_fire(g->enemy_bullets, MAX_ENEMY_BULLETS, b->x - 6, y, -2, 1, 2);
+        bullet_fire(g->enemy_bullets, MAX_ENEMY_BULLETS, b->x + 6, y,  2, 1, 2);
+    }
     if (enraged) {
         bullet_fire(g->enemy_bullets, MAX_ENEMY_BULLETS, b->x - 4, y, -2, 1, 2);
         bullet_fire(g->enemy_bullets, MAX_ENEMY_BULLETS, b->x + 4, y,  2, 1, 2);
