@@ -25,7 +25,9 @@ typedef struct {
     int cooldown;
     int shield;        /* frames left */
     int multishot;     /* frames left */
+    int rapidfire;     /* frames left */
     int invuln;        /* frames left */
+    int moving_up;     /* frames to show an extended engine flame */
 } Player;
 
 typedef struct {
@@ -40,6 +42,7 @@ typedef enum {
     ENEMY_FAST,
     ENEMY_TANK,
     ENEMY_SHOOTER,
+    ENEMY_DIVING,
     ENEMY_TYPE_COUNT
 } EnemyType;
 
@@ -66,6 +69,7 @@ typedef struct {
 typedef enum {
     POWERUP_LIFE,
     POWERUP_SHIELD,
+    POWERUP_RAPID,
     POWERUP_MULTI,
     POWERUP_BOMB,
     POWERUP_REPAIR,

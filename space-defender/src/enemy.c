@@ -19,6 +19,7 @@ static const EnemyInfo INFO[ENEMY_TYPE_COUNT] = {
     { "<V>",    1,  5,  20,  8 },   /* fast    */
     { "[#]",    3, 16,  40, 15 },   /* tank    */
     { "{S}",    2, 12,  30, 10 },   /* shooter */
+    { "\\M/",    2,  8,  35, 12 },  /* diving  */
 };
 
 const char *enemy_sprite(EnemyType t) { return INFO[t].sprite; }
@@ -27,9 +28,10 @@ int enemy_points(EnemyType t)         { return INFO[t].points; }
 static EnemyType pick_type(int level)
 {
     int r = rand() % 100;
-    if (level >= 4 && r < 15) return ENEMY_SHOOTER;
-    if (level >= 3 && r < 35) return ENEMY_TANK;
-    if (level >= 2 && r < 60) return ENEMY_FAST;
+    if (level >= 5 && r < 12) return ENEMY_SHOOTER;
+    if (level >= 4 && r < 28) return ENEMY_DIVING;
+    if (level >= 3 && r < 48) return ENEMY_TANK;
+    if (level >= 2 && r < 68) return ENEMY_FAST;
     return ENEMY_BASIC;
 }
 
@@ -50,6 +52,10 @@ void enemy_spawn(Game *g)
         e->x = 2 + rand() % (g->width - 4);
         e->y = 1;
         e->hp = INFO[t].hp;
+        if (g->level >= 3 && (t == ENEMY_BASIC || t == ENEMY_FAST))
+            e->hp++;
+        if (g->difficulty == DIFF_HARD && g->level >= 2)
+            e->hp++;
         e->speed = speed;
         e->tick = rand() % speed;
         e->fire_timer = 40 + rand() % 60;
@@ -71,6 +77,9 @@ void enemies_update(Game *g)
                 e->x += rand() % 3 - 1;
                 if (e->x < 2) e->x = 2;
                 if (e->x > g->width - 3) e->x = g->width - 3;
+            } else if (e->type == ENEMY_DIVING) {    /* dive toward the ship */
+                if (e->x < g->player.x) e->x++;
+                else if (e->x > g->player.x) e->x--;
             }
         }
 
@@ -82,7 +91,7 @@ void enemies_update(Game *g)
             }
         }
 
-        if (e->y >= g->player.y && abs(e->x - g->player.x) <= 2) {
+        if (abs(e->y - g->player.y) <= 7 && abs(e->x - g->player.x) <= 4) {
             e->active = 0;                            /* rammed the ship */
             explosion_add(g, e->x, e->y);
             player_hit(g);

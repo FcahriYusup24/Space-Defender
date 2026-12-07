@@ -12,7 +12,8 @@ static int enemy_pair(EnemyType t)
     case ENEMY_BASIC: return C_BASIC;
     case ENEMY_FAST:  return C_FAST;
     case ENEMY_TANK:  return C_TANK;
-    default:          return C_SHOOTER;
+    case ENEMY_SHOOTER:return C_SHOOTER;
+    default:          return C_WARN;
     }
 }
 
@@ -21,6 +22,7 @@ static int powerup_pair(PowerUpType t)
     switch (t) {
     case POWERUP_LIFE:   return C_WARN;
     case POWERUP_SHIELD: return C_PLAYER;
+    case POWERUP_RAPID:  return C_GOOD;
     case POWERUP_MULTI:  return C_BULLET;
     case POWERUP_BOMB:   return C_TANK;
     default:             return C_GOOD;
@@ -32,6 +34,45 @@ static int base_pair(int hp)
     if (hp > 60) return C_GOOD;
     if (hp > 30) return C_BULLET;
     return C_WARN;
+}
+
+static const char *ROCKET_SPRITE[3][7] = {
+    { "   ^   ", "  /|\\  ", " /[ ]\\ ", "< [O] >", "  /|\\  ", "  /_\\  ", "   v   " },
+    { "   ^   ", "  /|\\  ", " /[ ]\\ ", "< [O] >", "  /|\\  ", "  /_\\  ", "   V   " },
+    { "   ^   ", "  /|\\  ", " /[ ]\\ ", "< [O] >", "  /|\\  ", "  /_\\  ", "  v|v  " }
+};
+
+static void draw_rocket(const Game *g)
+{
+    const Player *p = &g->player;
+    int frame = p->moving_up > 0 ? (g->frame / 3) % 3 : (g->frame / 6) % 2;
+    if (frame > 2) frame = 2;
+    if (p->invuln > 0 && (g->frame / 3) % 2 == 0)
+        return;
+
+    for (int r = 0; r < 7; r++) {
+        int screen_y = p->y + r;
+        if (screen_y < 1 || screen_y >= g->base_y)
+            continue;
+        const char *row = ROCKET_SPRITE[frame][r];
+        for (int c = 0; row[c] != '\0'; c++) {
+            int screen_x = p->x - 3 + c;
+            if (screen_x < 0 || screen_x >= g->width)
+                continue;
+            if (row[c] == ' ')
+                continue;
+            int pair = C_ROCKET_BODY;
+            if (row[c] == '<' || row[c] == '>' || row[c] == '/' || row[c] == '\\' || row[c] == '_')
+                pair = C_WARN;
+            if (row[c] == 'O')
+                pair = C_ROCKET_WINDOW;
+            if (r == 6)
+                pair = C_WARN;
+            attron(COLOR_PAIR(pair) | A_BOLD);
+            mvaddch(screen_y, screen_x, row[c]);
+            attroff(COLOR_PAIR(pair) | A_BOLD);
+        }
+    }
 }
 
 static void draw_base(const Game *g)
@@ -92,8 +133,9 @@ static void draw_hud(const Game *g)
 
     int x = g->width - 1;
     if (g->autofire)      { x -= 7;  mvprintw(0, x, "[AUTO] "); }
-    if (p->multishot > 0) { x -= 9;  mvprintw(0, x, "[TRIPLE] "); }
-    if (p->shield > 0)    { x -= 9;  mvprintw(0, x, "[SHIELD] "); }
+    if (p->rapidfire > 0) { x -= 11; mvprintw(0, x, "[RAPID %ds]", (p->rapidfire + 29) / 30); }
+    if (p->multishot > 0) { x -= 12; mvprintw(0, x, "[SPREAD %ds]", (p->multishot + 29) / 30); }
+    if (p->shield > 0)    { x -= 11; mvprintw(0, x, "[SHIELD %ds]", (p->shield + 29) / 30); }
 
     /* bottom status line */
     mvprintw(g->height - 1, 1, "BASE %3d%%   BOMBS ", g->base_hp);
@@ -102,7 +144,7 @@ static void draw_hud(const Game *g)
         printw("[B]");
     attroff(COLOR_PAIR(C_TANK) | A_BOLD);
     printw("%*s", (3 - p->bombs) * 3, "");
-    printw("  Arrows/AD move  SPACE fire  B bomb  F auto  P pause  Q quit");
+    printw("  Arrows/WASD move  SPACE fire  B bomb  F auto  P pause  Q quit");
 }
 
 void ui_draw_game(const Game *g)
@@ -170,12 +212,7 @@ void ui_draw_game(const Game *g)
         attroff(COLOR_PAIR(C_TANK) | A_BOLD);
     }
 
-    int blink_off = (p->invuln > 0 && p->shield == 0 && (g->frame / 3) % 2 == 0);
-    if (!blink_off) {
-        attron(COLOR_PAIR(C_PLAYER) | A_BOLD);
-        mvprintw(p->y, p->x - 1, "%s", p->shield > 0 ? "(A)" : "/A\\");
-        attroff(COLOR_PAIR(C_PLAYER) | A_BOLD);
-    }
+    draw_rocket(g);
 
     draw_hud(g);
 

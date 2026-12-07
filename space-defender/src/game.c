@@ -95,8 +95,23 @@ static void handle_input(Game *g)
     while ((ch = getch()) != ERR) {
         int playing = !g->paused;
         switch (ch) {
-        case KEY_LEFT:  case 'a': case 'A': if (playing) player_move(g, -2); break;
-        case KEY_RIGHT: case 'd': case 'D': if (playing) player_move(g,  2); break;
+        case KEY_LEFT:  case 'a': case 'A': if (playing) player_move(g, -2, 0); break;
+        case KEY_RIGHT: case 'd': case 'D': if (playing) player_move(g,  2, 0); break;
+        case KEY_UP:    case 'w': case 'W': if (playing) player_move(g,  0,-1); break;
+        case KEY_DOWN:  case 's': case 'S': if (playing) player_move(g,  0, 1); break;
+        case KEY_RESIZE:
+            g->width = COLS;
+            g->height = LINES;
+            g->base_y = LINES - 2;
+            if (g->player.x >= g->width) g->player.x = g->width - 5;
+            if (g->player.y > g->base_y - 7) g->player.y = g->base_y - 7;
+            for (int i = 0; i < MAX_ENEMIES; i++)
+                if (g->enemies[i].x >= g->width) g->enemies[i].x = g->width - 3;
+            for (int i = 0; i < MAX_POWERUPS; i++)
+                if (g->powerups[i].x >= g->width) g->powerups[i].x = g->width - 2;
+            for (int i = 0; i < MAX_STARS; i++)
+                if (g->stars[i].x >= g->width) g->stars[i].x = g->width - 1;
+            break;
         case ' ':                           if (playing) player_fire(g);     break;
         case 'b': case 'B':                 if (playing) use_bomb(g);        break;
         case 'f': case 'F': g->autofire = !g->autofire; break;
@@ -144,7 +159,8 @@ static void collide_enemy_bullets(Game *g)
         Bullet *b = &g->enemy_bullets[i];
         if (!b->active)
             continue;
-        if (b->y >= g->player.y && abs(b->x - g->player.x) <= 1) {
+        if (b->y >= g->player.y && b->y <= g->player.y + 7 &&
+            abs(b->x - g->player.x) <= 4) {
             b->active = 0;
             player_hit(g);
         } else if (b->y >= g->base_y) {
@@ -217,6 +233,10 @@ void game_run(Game *g, GameResult *out)
 
     for (;;) {
         handle_input(g);
+        if (!ui_ensure_size()) {
+            g->end_reason = END_QUIT;
+            break;
+        }
         if (g->quit)               { g->end_reason = END_QUIT; break; }
         if (!g->paused)
             game_update(g);

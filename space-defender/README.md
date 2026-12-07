@@ -9,9 +9,9 @@ Final project for *Pengenalan Pemrograman*.
 ## Features
 - Main menu, difficulty selection (Easy / Normal / Hard), How to Play, Hall of Fame
 - **Base defence**: the line at the bottom of the screen is your base; its health is shown as a bar
-- 4 enemy types: basic, fast (zigzag), tank (3 hits), shooter (fires back)
+- Enemy types: basic, fast (zigzag), tank (3 hits), shooter (fires back), and diving
 - **Boss fight** every 5 levels with a health bar and a second, enraged phase
-- 5 power-ups: extra ship, shield, triple shot, bomb, base repair
+- 6 power-ups: extra ship, shield, rapid fire, spread shot, bomb, base repair
 - **Bomb** (B): clears the screen, wipes enemy bullets and hurts the boss
 - **Combo multiplier** (up to x4) for destroying enemies without taking damage
 - Explosions, parallax starfield, colours, pause, auto-fire toggle
@@ -21,7 +21,7 @@ Final project for *Pengenalan Pemrograman*.
 ## Controls
 | Key | Action |
 |---|---|
-| Left / Right or A / D | Move |
+| Arrows / WASD | Move in all directions |
 | SPACE | Fire |
 | B | Bomb |
 | F | Toggle auto-fire |

@@ -58,9 +58,10 @@ MenuChoice ui_menu(Difficulty *diff)
         draw_logo(top);
 
         attron(COLOR_PAIR(C_PLAYER) | A_BOLD);
-        ui_center(top + 8, "/A\\");
+        ui_center(top + 8, "  ^  ");
+        ui_center(top + 9, " /O\\ ");
         attroff(COLOR_PAIR(C_PLAYER) | A_BOLD);
-        ui_center(top + 9, "Defend the base. Survive the waves. Beat the bosses.");
+        ui_center(top + 10, "Defend the base. Survive the waves. Beat the bosses.");
 
         char label[ITEM_COUNT][40] = {
             "Start Mission", "", "How to Play", "High Scores", "Quit"

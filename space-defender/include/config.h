@@ -22,6 +22,7 @@
 #define SHOOT_COOLDOWN   5      /* frames */
 #define SHIELD_FRAMES  240
 #define MULTI_FRAMES   300
+#define RAPID_FRAMES   300
 #define INVULN_FRAMES   45
 
 /* Base (the thing we defend) */
